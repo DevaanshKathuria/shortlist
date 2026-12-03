@@ -16,3 +16,5 @@ checkpoints.db
 # editor files
 .vscode/
 .DS_Store
+
+temp/
