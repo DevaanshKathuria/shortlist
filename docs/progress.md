@@ -43,3 +43,26 @@
 - Write the LLM call and validation function
 - Add retry on invalid output, then caching
 - Test two-column and scanned PDFs, and decide what happens when extracted text is empty
+
+
+## 2026-12-04
+
+**Did:**
+- Learned the basics of Pydantic v2 (models, validation, optional vs required fields)
+- Settled how the parser handles an email mismatch between the resume and the application
+
+**Learned:**
+- How Pydantic validates data against a model, which the parser output will rely on
+- A mismatch between emails is a signal for a human to judge, not a reason to reject the candidate
+- An empty email on a resume is not an error, because many resumes have none
+
+**Decisions made:**
+- The application email is the candidate's identity and contact address
+- On a mismatch, accept the application and store a flag (for example email_mismatch) that the recruiter can see
+
+**Next:**
+- Write the Pydantic v2 models for the parser output
+- Write the versioned prompt file in prompts/
+- Write the LLM call and validation function
+- Add retry on invalid output, then caching
+- Test two-column and scanned PDFs, and decide what happens when extracted text is empty
