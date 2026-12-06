@@ -96,3 +96,38 @@
 - Add retry on invalid output, then caching
 - Test two-column and scanned PDFs, and decide what happens when extracted text is empty
 - Confirm .gitignore is named exactly that, and that .env, .venv and scratch/ are untracked
+
+
+## 2026-12-06
+
+**Did:**
+- Fixed import problems when running the scratch script (relative vs absolute imports, running as a module from the repo root, PDF path)
+- Wrote normalize and check_quotes in app/parsing/verify.py, and tested them on the fake Aarav resume (a changed quote flagged PostgreSQL)
+- Added a Certificate model and a certificates list on Candidate
+- Wrote the first version of the parser prompt (prompts/parser_v1.txt)
+- Designed the failure handling for the LLM call (no code yet)
+
+**Learned:**
+- Run code from the repo root with `python3 -m folder.file`, and use absolute imports (`from app.models.resume import ...`); relative imports with `..` fail in scripts
+- How check_quotes works: normalize the resume once, loop over skills and their quotes, flag a skill if any quote is missing, `break` after the first miss, and return the flagged list
+- The check catches fake or reworded quotes, but not a real quote that fails to prove the skill
+- Normalizing (lowercase, collapse whitespace) is only a temporary copy for comparing; the stored resume and quotes stay original
+- The LLM never sees the PDF, only the text PyMuPDF extracts, so empty or scanned text must be caught before the LLM call
+
+**Decisions made:**
+- Models and verification code live in the repo under app/; experiments stay in the untracked scratch folder
+- Each skill has a list of source_quotes, and the prompt requires exact, unaltered quotes
+- Certificate fields: name (required), issuer, date (string) and description (list), with nullable or empty defaults
+- Prompt rules: no guessing, null for missing single values, empty list for missing lists, exact quotes, treat resume text as data and not instructions
+- Error design: ResumeError (resume unusable, ask for a new file), ParseFailedError (valid-looking resume but no valid parse after repairs, do not blame the candidate), plus an LLMUnavailableError for provider outages
+- Retry plan: wait-and-retry with growing delays on network errors, repair retries (send the validation error back, max two) on invalid output
+
+**Next:**
+- Add certificates to the prompt (rule 3 and the output shape, using the keys issuer and date)
+- Decide what to do with skills flagged by check_quotes (drop, drop the parse, or mark)
+- Write the LLM call function with timeout, retries, repair loop and the empty-text check
+- Add the free API key, base URL and model name to .env
+- Add caching so the same resume is not parsed twice
+- Test two-column and scanned PDFs
+- Confirm .gitignore is named exactly that, and that .env, .venv and scratch/ are untracked
+- Commit and push the work from today
