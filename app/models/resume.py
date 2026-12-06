@@ -36,6 +36,13 @@ class Education(BaseModel):
     cgpa: str | None = None
 
 
+class Certificate(BaseModel):
+    name: str
+    issuer: str | None = None
+    date: str | None = None
+    description: list[str] = Field(default_factory=list)
+
+
 class Skill(BaseModel):
     name: str
     source_quotes: list[str] = Field(default_factory=list)
@@ -50,5 +57,6 @@ class Candidate(BaseModel):
     experience: list[Experience] = Field(default_factory=list)
     projects: list[Project] = Field(default_factory=list)
     leadership: list[Leadership] = Field(default_factory=list)
+    certificates: list[Certificate] = Field(default_factory=list)
     skills: list[Skill] = Field(default_factory=list)
     education: list[Education] = Field(default_factory=list)
