@@ -136,7 +136,8 @@
 ## 2026-12-07
 
 **Did:**
-- No project work today (rest day)
+- Added the free API key, base URL and model name to .env
+- Updated the .env.example file
 
 **Learned:**
 - Nothing new today
@@ -146,9 +147,6 @@
 
 **Next:**
 - Decide what to do with skills flagged by check_quotes (drop the skill, drop the parse, or keep and mark it)
-- Add certificates to the prompt (rule 3 and the output shape, using the keys issuer and date)
-- Add the free API key, base URL and model name to .env
 - Write the LLM call function with the empty-text check, timeout, retries and the repair loop
 - Add caching so the same resume is not parsed twice
 - Test two-column and scanned PDFs
-- Confirm .gitignore is named exactly that, and that .env, .venv and scratch/ are untracked
