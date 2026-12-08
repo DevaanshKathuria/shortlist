@@ -46,6 +46,7 @@ class Certificate(BaseModel):
 class Skill(BaseModel):
     name: str
     source_quotes: list[str] = Field(default_factory=list)
+    verified: bool = False
 
 
 class Candidate(BaseModel):
