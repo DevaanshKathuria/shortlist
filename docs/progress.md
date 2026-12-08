@@ -150,3 +150,31 @@
 - Write the LLM call function with the empty-text check, timeout, retries and the repair loop
 - Add caching so the same resume is not parsed twice
 - Test two-column and scanned PDFs
+
+
+## 2026-12-08
+
+**Did:**
+- Ran the "ok" test successfully with the LLM setup.
+- Added `verified: bool = False` to the `Skill` model.
+- Updated `check_quotes` to set `verified` on every skill, with an empty `source_quotes` list counting as unverified.
+- Tested on the Aarav resume: all skills `True` on the normal run, only PostgreSQL `False` after changing one quote.
+- [CONFIRM] Updated `docs/schema.md` with `raw_score` and `adjustment_reason` on `requirement_scores`.
+
+**Learned:**
+- A 503 is a temporary provider error.
+- A check that passes because there was nothing to check (empty quotes) is a vacuous pass and must count as unverified.
+- Defaults should fail closed, so a skill is untrusted until our code proves it.
+- A prompt instruction is a request, code is a guarantee, so rules that affect who gets shortlisted belong in code.
+
+**Decisions made:**
+- `verified` is a plain bool, set only by our code from `check_quotes`, never by the LLM. The prompt output shape is unchanged.
+- Skills with empty quotes are kept and marked unverified, not dropped.
+- The scorer counts unverified skills as weaker evidence (cap or lower weight), applied in code after the model returns a score.
+- Store both the model's `raw_score` and the final `score`, with a nullable `adjustment_reason`.
+
+**Next:**
+- Decide which error a mid-parse 503 maps to and what the code does before giving up.
+- Write the LLM call function in `app/parsing`.
+- Add caching so the same resume is not parsed twice.
+- Write the first pytest tests for `verify.py`, including the empty-quotes and pre-set `True` cases.
