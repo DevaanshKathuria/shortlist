@@ -7,9 +7,11 @@ def check_quotes(candidate, resume_text):
     flagged = []
 
     for skill in candidate.skills:
-        for quote in skill.source_quotes:
-            if normalize(quote) not in normalized_resume:
-                flagged.append(skill)
-                break
+        skill.verified = bool(skill.source_quotes) and all(
+            normalize(q) and normalize(q) in normalized_resume
+            for q in skill.source_quotes
+        )
+        if not skill.verified:
+            flagged.append(skill)
 
     return flagged
