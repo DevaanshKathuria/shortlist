@@ -69,7 +69,9 @@ erDiagram
         int id PK
         int eval_id FK
         string requirement
+        int raw_score
         int score
+        string adjustment_reason
         text evidence
         text reasoning
     }
