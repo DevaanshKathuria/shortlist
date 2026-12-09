@@ -178,3 +178,36 @@
 - Write the LLM call function in `app/parsing`.
 - Add caching so the same resume is not parsed twice.
 - Write the first pytest tests for `verify.py`, including the empty-quotes and pre-set `True` cases.
+
+
+## 2026-12-09
+
+**Did:**
+- Worked through the failure design for the parser.
+- Decided how a 503 in the middle of parsing should be handled.
+- Sorted API errors into temporary ones (worth retrying) and permanent ones (not worth retrying).
+- Designed what happens to an application when parsing keeps failing.
+
+**Learned:**
+- A 503 is temporary and the candidate is not at fault, so it maps to LLMUnavailableError after waiting and retrying.
+- The "too many requests" status is 429, not 423.
+- Wrong API key, malformed request and wrong model name (404) are permanent. Retrying cannot fix them, so they should fail loudly as a separate error, and the user should only see a generic "something went wrong on our side".
+- Inline retries (short waits, a few tries) and a background worker (retries later) are two different layers.
+- The database table itself can act as the queue, so no S3 or separate queue is needed.
+- Applications.status only says where an application is in the process. The recruiter's actual decision lives in the decisions table.
+
+**Decisions made:**
+- A mid-parse 503: wait and retry with growing delays, then raise LLMUnavailableError.
+- 429: wait, then retry. 401, 400 and 404: no retry.
+- If parsing still fails after inline retries, the application is saved, not thrown away, and a background worker retries it later.
+- Add a status between applied and scored for a successfully parsed resume.
+- Store the error from each failed parse attempt.
+- If the resume is unreadable, the candidate replaces only the PDF and does not refill the application.
+
+**Next:**
+- Decide what the worker checks to choose between "retry later" and "wait for the candidate" (an error type stored alongside the message, instead of reading the message text).
+- Decide how retries are capped so the worker never retries forever.
+- Name the new statuses and update docs/schema.md.
+- Write the LLM call function in app/parsing, in small steps.
+- Add caching so the same resume is not parsed twice.
+- Write the first pytest tests for verify.py, including the empty-quotes and pre-set True cases.
