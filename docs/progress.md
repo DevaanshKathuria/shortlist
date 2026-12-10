@@ -211,3 +211,24 @@
 - Write the LLM call function in app/parsing, in small steps.
 - Add caching so the same resume is not parsed twice.
 - Write the first pytest tests for verify.py, including the empty-quotes and pre-set True cases.
+
+
+## 2026-12-10
+
+**Did:**
+- Nothing today.
+
+**Learned:**
+- Nothing new today.
+
+**Decisions made:**
+- None today.
+
+**Next:**
+- Design the field that records why a parse failed (name, type, and the short list of values), so the worker can decide between "retry later", "our side" and "candidate's side" without reading message text.
+- Decide what happens to a ParseFailedError (valid-looking resume, no usable parse after repairs).
+- Decide how retries are capped so the worker never retries forever.
+- Name the new statuses and update docs/schema.md.
+- Write the LLM call function in app/parsing, in small steps.
+- Add caching so the same resume is not parsed twice.
+- Write the first pytest tests for verify.py, including the empty-quotes and pre-set True cases.
