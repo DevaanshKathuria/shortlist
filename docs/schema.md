@@ -10,6 +10,7 @@ erDiagram
     JOBS ||--o{ APPLICATIONS : receives
     APPLICATIONS ||--o{ EVALS : "is scored by"
     APPLICATIONS ||--o{ INTERVIEW_TURNS : has
+    APPLICATIONS ||--o{ PARSE_ATTEMPTS : "is parsed by"
     EVALS ||--o{ REQUIREMENT_SCORES : contains
     EVALS ||--o{ DECISIONS : "is reviewed in"
 
@@ -44,6 +45,16 @@ erDiagram
         int candidate_id FK
         int job_id FK
         string status
+        timestamp created_at
+    }
+
+    PARSE_ATTEMPTS {
+        int id PK
+        int application_id FK
+        int attempt_number
+        string model
+        string error_code
+        text error_message
         timestamp created_at
     }
 
@@ -93,3 +104,15 @@ erDiagram
         text answer
     }
 ```
+
+### Application statuses
+
+applied, parsed, scored, interviewed, decided, needs_new_resume, parse_stuck.
+
+- `applied`: saved, not parsed yet.
+- `parsed`: resume parsed successfully, ready to be scored.
+- `scored`: at least one successful AI eval exists.
+- `interviewed`: the screening interview has been run.
+- `decided`: a recruiter decision exists. The decision itself lives in the `decisions` table.
+- `needs_new_resume`: waiting for the candidate to replace the PDF.
+- `parse_stuck`: parsing kept failing and needs the developer.
