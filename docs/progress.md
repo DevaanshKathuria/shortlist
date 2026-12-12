@@ -232,3 +232,37 @@
 - Write the LLM call function in app/parsing, in small steps.
 - Add caching so the same resume is not parsed twice.
 - Write the first pytest tests for verify.py, including the empty-quotes and pre-set True cases.
+
+
+## 2026-12-12
+
+**Did:**
+- Updated docs/schema.md with a parse_attempts table and the full list of application statuses.
+- Created app/parsing/errors.py with a base ParserError and four error classes (ResumeError, ParseFailedError, LLMUnavailableError, LLMConfigError), each with a fixed error code.
+- Created app/llm/translate.py, which turns a provider HTTP status into one of those errors.
+- Tested the mapping: 503, 429 and 502 give llm_unavailable, 401 and 404 give llm_config_error, and an unlisted status (418) gives llm_config_error.
+
+**Learned:**
+- A custom exception is a class, and a class attribute (code) can carry a fixed label that every instance reads, so no if/elif chain is needed.
+- The worker decides by a short fixed error code, never by the message text. The message is only for debugging.
+- ResumeError is the candidate's side. Only LLMConfigError is on our side.
+- Translating provider errors belongs in app/llm/, the one place that talks to the provider, not in errors.py.
+- The raw HTTP status goes in the message. Our own label goes in the error code.
+- A status we have not classified should fail loudly and never retry, the same fail-closed idea as verified = False.
+
+**Decisions made:**
+- Every parse run adds one row to parse_attempts, and rows are never overwritten.
+- Four error codes: unreadable_resume, parse_failed, llm_unavailable, llm_config_error.
+- The worker makes at most 3 attempts for parse_failed and llm_unavailable, with growing gaps. After that the status becomes parse_stuck.
+- unreadable_resume gets needs_new_resume, and the candidate replaces only the PDF.
+- The main model is Gemini 3.5 Flash Lite. The fallback will be chosen by testing which models actually work on the free tier.
+- 408, 429 and any 5xx count as temporary. 400, 401, 403, 404 and unknown statuses are not retried.
+
+**Next:**
+- Handle timeouts and dropped connections, which have no HTTP status.
+- Build the retry loop with growing delays for llm_unavailable.
+- Add the repair retry for parse_failed (send the validation error back to the model, max 2).
+- Test which models work on the free tier and pick the fallback.
+- Write the LLM call function in app/parsing, in small steps.
+- Add caching so the same resume is not parsed twice.
+- Write the first pytest tests for verify.py, errors.py and translate.py.
