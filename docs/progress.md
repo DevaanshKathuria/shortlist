@@ -266,3 +266,25 @@
 - Write the LLM call function in app/parsing, in small steps.
 - Add caching so the same resume is not parsed twice.
 - Write the first pytest tests for verify.py, errors.py and translate.py.
+
+
+## 2026-12-13
+
+**Did:**
+- Nothing today.
+
+**Learned:**
+- Nothing new today.
+
+**Decisions made:**
+- None today.
+
+**Next:**
+- Run the scratch script that prints the OpenAI SDK exception classes and their parents, to see what the SDK raises for timeouts, dropped connections and bad statuses.
+- Handle timeouts and dropped connections, which have no HTTP status.
+- Build the retry loop with growing delays for llm_unavailable.
+- Add the repair retry for parse_failed (send the validation error back to the model, max 2).
+- Test which models work on the free tier and pick the fallback.
+- Write the LLM call function in app/parsing, in small steps.
+- Add caching so the same resume is not parsed twice.
+- Write the first pytest tests for verify.py, errors.py and translate.py.
